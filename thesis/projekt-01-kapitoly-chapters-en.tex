@@ -6,17 +6,136 @@
 % \documentclass[../projekt.tex]{subfiles}
 % \begin{document}
 
-\chapter{Stepper Controller (tmp)}
-\section{Parts}
-I got STM32 nucleo, microstep driver and a NEMA17 motor
-I wired power adapter to the driver ...\\
-I wired driver to the motor in this way ... I checked which pins are the coils... \\
-I wired the signals to the nucleo this way... using its manual
-I set the DIR switches ... \\
-\section{Code}
-I used CubeX to configure the pins ... \\
-PUL+ pin in connected to internal timer (prescaler = 3, period = 999, 10 for pulse duration) ... \\
-I used Clion as the IDE...\\
+\chapter{Creating suitable scenarios}
+% Outdated, need to be rewritten
+% I will be extracting all the data from a standardized SPICE format used for space missions. But the extractor will be able to work with any trajectory, even artificial ones if they will be stored in the same format and will have the same mandatory fields.
+
+% The mission should contain only one space body in close vicinity, because of the contraint of having only one device to rotate a mock-up of an asteroid. Running the simulation with more bodies is possible, but only one body can be used as the reference.
+%          ┌─ SpiceSource(meta-kernel, observer, target, camera frame, window)
+%Source ───┤
+%          └─ SyntheticSource(orbit/approach parameters)
+%                     │
+%                     ▼
+%    Trajectory: t[], position_in_target_frame[], camera_quaternion[]
+%                     │
+%                     ▼
+%  crop → scale → time-compress → reach/IK check → KRL export
+
+\\
+% With the suitable trajectory picked, it is important to select only the sequence which makes sense for optical navigation. In other words, it doesnt make sense to simulate from a distance from which the asteroid is just a mere speck of dust. You should pick that sequence in which the asteroid takes reasonable amount of the visual data. It is also impoortant not to pick sequences in which the trajectory goes too close to the space body. We are working with a physical constraint of the robotic arm with mounted sensors.
+
+% So how do I pick a suitable time window from the data ?
+% - configurable \% of screen covered by the asteroid, lets say 50\%. It would have to be calculated based on the distance from the target, the size of the target and the visual sensor parameters
+% - the maximum interval in which would the scaled down version work
+
+% - ratio of the furthest and closest point for a spacecraft have to be smaller or equal to the ratio of the f. and c. point for the robotic hand. If it doesnt apply, any scale doesnt work. This should be the first thing to check. It leaves us with the intervals which are suitable for the simulation, the tool allows to pick one of the intervals and if the interval is too long for the simulation, you can pick the beggining, the middle or the end of that interval to simulate. It should inform about the expected results like the size of the asteroid throughout the simulation, optionally drawing the scene. The available trajectories should be planned in a way that the robotic hand wont interfere with the light in the scene.
+
+I will be using the triangle similarities to calculate from which distance D it makes sense to start a simulation.
+
+\begin{equation}
+\begin{aligned}
+ \frac{y}{f} &= \frac{d}{D} \\
+ y &= N \cdot p \\
+ \frac{N \cdot p}{f} &= \frac{d}{D} \\
+ D &= \frac{d \cdot f}{N \cdot p}
+\end{aligned}
+\label{eq:1}
+\end{equation}
+, where y = projected length into the image; f = focal length; d = physical diameter of an asteroid; D = distance of an asteroid to the camera; N = number of pixels and p = pixel length
+\\
+\\
+Let's say the minimum amount of useful information is continues 8 pixels on the image. Then assume N = 8; p = $2,2 \cdot 10^{-6}\,m$; d = 160\,m; $f = 1,296\cdot10^{-2}\,m$
+\\
+\\
+The distance D is then around 118\,km.
+\\
+\\
+We know that the ratio of the distance D to the maximum reach of the KUKA arm $r_{max}$ has to be equal to the ratio of the diameter d to the diameter of mock-up $d_M$:
+\begin{equation}
+    \frac{D}{r_{max}}=\frac{d}{d_M}
+\end{equation}
+
+From this equation we can calculate the diameter of the mock-up for our simulation:
+\begin{equation}
+\begin{aligned}
+    d_M &=\frac{d \cdot r_{max}}{D} \\
+    d_M &= 2,5 \cdot 10^{-3}\,m 
+\end{aligned}
+\end{equation}
+
+2,5\,mm is too small a model to make sense. Let's assume the minimal size for a mock-up $d_{M_{min}}$ to be 5\,cm or 0,05\,m. Then we can calculate how much closer we have to be:
+
+\begin{equation}
+    \frac{d_{M_{min}}}{d_M} = \frac{D}{D_{max}}
+\end{equation}
+
+Solving for $D_{max}$ we get 5900\,m for a 5\,cm mock-up. We want the mock-up to be $20\times$ larger so the distance has to be $20\times$ smaller.
+\\
+\\
+
+We can now return to the first equation~\ref{eq:1} and solve for the number of pixels the mock-up will span on the image:
+\begin{equation}
+    N=\frac{d \cdot f}{D \cdot p}
+\end{equation}
+
+After solving for N we get 160\,pixels which would take up around 8\,\% of the image horizontally and around 10\,\% vertically assuming the resolution is $2048\times1536$.
+\\
+\\
+We know now from which point a mock-up with a diameter $d_{M_{min}}=5\,cm$ is relevant, but now have to calculate up to which point, more precisely to $D_{min}$ for this mock-up. The ratio of the maximum reach of the KUKA arm $r_{max}$ to its minimum reach $r_{min}$ has to be greater or equal to the ratio of the maximum distance $D_{max}$ to the minimal distance $D_{min}$:
+
+\begin{equation}
+    \frac{r_{max}}{r_{min}} = \frac{D_{max}}{D_{min}}
+\end{equation}
+
+Solving for $D_{min}$ we get 320\,m.
+\\
+\\
+So using a 5\,cm mock-up is viable for simulating the approach from around 6\,km to mere 320\,m above the surface of the asteroid.
+
+\chapter{Spinning a mock-up of an asteroid}
+% Why?
+Since I am creating a HIL simulation, where the camera is mounted on the KUKA rubotic arm, which simulates the satellite on its course, the mock-up of an asteroid has to be stationary and rotating to achieve realistic conditions for simulations.
+
+
+For this purpose I created a device, which rotates a mock-up of an asteroid on its Y axis relative to the arms coordinate system~\ref{fig:murd} (TODO CHECK IF TRUE).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{obrazky-figures/murd.jpg}
+  \caption{Image of a Mock-Up Rotation Device (MURD)}
+  \label{fig:murd}
+\end{figure}
+
+\section{Description}
+Mock-Up Rotation Device or MURD~\ref{fig:murd} is a simple NEMA17 microstep motor wired to a TB6600 microstep driver connected to a STM32 Nucleo-144. 
+
+% TODO why these parts
+\begin{itemize}
+    \item The TB6600 allows fine 1/32 microstep capability~\cite{TB6600} which ensures smooth rotation even at lower speeds.
+    \item NEMA17 microstep driver...
+    \item STM32 Nucleo...
+\end{itemize}
+
+\subsection{Wiring}
+% double check DIP switches
+% TODO take a photo of DIP swithces
+% I wired the signals to the nucleo this way... using its manual
+The microstep driver is powered by a 12V power adapter with a maximum of 2A current output. I configured the DIP switches for 8 micro steps and a 1A current, so a OFF, ON, OFF, ON, OFF, ON configuration for S1, S2, ..., S6 (See figure~\ref{fig:dip}.
+
+Connecting a microstep motor to the driver requires identifying its 2 coils, more precisely the phases that belong to one one coil. I managed to identify them with a multimeter, two phases belong together if one can measure small resistance between the two phases. NEMA17 contains 6 pins, while only having 2 coils and as you can see in the figure~\ref{fig:murd} I only have 4 cables wired from the microstep driver. The microstep driver has A+,A-,B+ and B- screw terminals for the two coils. After identifying which phase belongs to which I wired them to the microstep driver. It doesnt matter if I switch up the coils, the motor would just spin in the opposite direction, which I can just change later in the code.
+
+The signal pins ENA-, ENA+, DIR-, DIR+, PULL- are connected to IO pins on the nucleo while PUL+ pin connected to a X pin connected to a timer. This is very important, because PULL+ drives the motor by the configured microstep, so to achieve continues rotation the signal has to be a pulse, which can be produced by an internal timer. It isnt necessary to use a built-in timer, one could write a loop in which one could set the PULL+ pin to high for a few microseconds and then set it back to low. I chose the previous approach because it appears to me to be more clean.
+
+
+\subsection{Nucleo configuration}
+ST has a dedicated software for a development on its boards such as STM32CubeIDE and CubeX for configuring the pins. I decided to use Clion as an IDEA instead of STM32CubeIDE purely because I am used to Jetbrains IDEs and I didn't mind the extra configuration required. Using CubeX isn't strictly necessary because you can configure everything right inside the code, but it saves a lot of time because it generates all the necessary code.
+
+In CubeX I configured all of the pins to standard output except for X, which is connected to PUL+ pin. That pin was configured to be a timer with these settings:
+\begin{itemize}
+    \item prescaler = 3
+    \item period = 999
+    \item 10 for pulse duration
+\end{itemize}
 
 
 \chapter{Introduction}
