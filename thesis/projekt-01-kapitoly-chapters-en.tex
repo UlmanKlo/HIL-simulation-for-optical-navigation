@@ -44,10 +44,10 @@ I will be using the triangle similarities to calculate from which distance D it 
 , where y = projected length into the image; f = focal length; d = physical diameter of an asteroid; D = distance of an asteroid to the camera; N = number of pixels and p = pixel length
 \\
 \\
-Let's say the minimum amount of useful information is continues 8 pixels on the image. Then assume N = 8; p = $2,2 \cdot 10^{-6}\,m$; d = 160\,m; $f = 1,296\cdot10^{-2}\,m$
+Let's say the minimum amount of useful information is continues 8 pixels on the image. Then assume N = 8; p = $0,8 \cdot 10^{-6}\,m$; d = 160\,m; $f = 5,1\cdot10^{-3}\,m$
 \\
 \\
-The distance D is then around 118\,km.
+The distance D is then around 127,5\,km.
 \\
 \\
 We know that the ratio of the distance D to the maximum reach of the KUKA arm $r_{max}=1.84\,m$ has to be equal to the ratio of the diameter d to the diameter of mock-up $d_M$:
@@ -59,17 +59,17 @@ From this equation we can calculate the diameter of the mock-up for our simulati
 \begin{equation}
 \begin{aligned}
     d_M &=\frac{d \cdot r_{max}}{D} \\
-    d_M &= 2,5 \cdot 10^{-3}\,m 
+    d_M &= 2,3 \cdot 10^{-3}\,m 
 \end{aligned}
 \end{equation}
 
-2,5\,mm is too small a model to make sense. Let's assume the minimal size for a mock-up $d_{M_{min}}$ to be 5\,cm or 0,05\,m. Then we can calculate how much closer we have to be:
+2,3\,mm is too small a model to make sense. Let's assume the minimal size for a mock-up $d_{M_{min}}$ to be 5\,cm or 0,05\,m. Then we can calculate how much closer we have to be:
 
 \begin{equation}
     \frac{d_{M_{min}}}{d_M} = \frac{D}{D_{max}}
 \end{equation}
 
-Solving for $D_{max}$ we get 5900\,m for a 5\,cm mock-up. We want the mock-up to be $20\times$ larger so the distance has to be $20\times$ smaller.
+Solving for $D_{max}$ we get 5900\,m for a 5\,cm mock-up. We want the mock-up to be around $22\times$ larger so the distance has to be around $22\times$ smaller.
 \\
 \\
 
@@ -78,7 +78,7 @@ We can now return to the first equation~\ref{eq:1} and solve for the number of p
     N=\frac{d \cdot f}{D \cdot p}
 \end{equation}
 
-After solving for N we get 160\,pixels which would take up around 8\,\% of the image horizontally and around 10\,\% vertically assuming the resolution is $2048\times1536$.
+After solving for N we get around 173\,pixels which would take up around 1,9\,\% of the image horizontally and around 2,5\,\% vertically assuming the resolution is $9152\times6944$.
 \\
 \\
 We know now from which point a mock-up with a diameter $d_{M_{min}}=5\,cm$ is relevant, but now have to calculate up to which point, more precisely to $D_{min}$ for this mock-up. The ratio of the maximum reach of the KUKA arm $r_{max}$ to its minimum reach $r_{min}=0.10\,m$ has to be greater or equal to the ratio of the maximum distance $D_{max}$ to the minimal distance $D_{min}$:
