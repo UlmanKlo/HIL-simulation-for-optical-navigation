@@ -75,7 +75,7 @@ Solving for $D_{max}$ we get 5900\,m for a 5\,cm mock-up. We want the mock-up to
 
 We can now return to the first equation~\ref{eq:1} and solve for the number of pixels the mock-up will span on the image:
 \begin{equation}
-    N=\frac{d \cdot f}{D \cdot p}
+    N=\frac{d \cdot f}{D_{max} \cdot p}
 \end{equation}
 
 After solving for N we get around 173\,pixels which would take up around 1,9\,\% of the image horizontally and around 2,5\,\% vertically assuming the resolution is $9152\times6944$.
@@ -90,7 +90,11 @@ We know now from which point a mock-up with a diameter $d_{M_{min}}=5\,cm$ is re
 Solving for $D_{min}$ we get 320\,m.
 \\
 \\
-So using a 5\,cm mock-up is viable for simulating the approach from around 6\,km to mere 320\,m from the center of the asteroid.
+So using a 5\,cm mock-up is viable for simulating the approach from around 6\,km to mere 320\,m from the center of the asteroid. At this minimal distance $D_{min}$, the mock-up would span around 3\,187,5 pixels, taking up roughly 35\,\% and 46\,\% of the screen horizontally and vertically respectively.
+
+\begin{equation}
+    N=\frac{d \cdot f}{D_{min} \cdot p} \\
+\end{equation}
 
 \chapter{Spinning a mock-up of an asteroid}
 % Why?
