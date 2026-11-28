@@ -50,7 +50,7 @@ Let's say the minimum amount of useful information is continues 8 pixels on the 
 The distance D is then around 118\,km.
 \\
 \\
-We know that the ratio of the distance D to the maximum reach of the KUKA arm $r_{max}$ has to be equal to the ratio of the diameter d to the diameter of mock-up $d_M$:
+We know that the ratio of the distance D to the maximum reach of the KUKA arm $r_{max}=1.84\,m$ has to be equal to the ratio of the diameter d to the diameter of mock-up $d_M$:
 \begin{equation}
     \frac{D}{r_{max}}=\frac{d}{d_M}
 \end{equation}
@@ -81,16 +81,16 @@ We can now return to the first equation~\ref{eq:1} and solve for the number of p
 After solving for N we get 160\,pixels which would take up around 8\,\% of the image horizontally and around 10\,\% vertically assuming the resolution is $2048\times1536$.
 \\
 \\
-We know now from which point a mock-up with a diameter $d_{M_{min}}=5\,cm$ is relevant, but now have to calculate up to which point, more precisely to $D_{min}$ for this mock-up. The ratio of the maximum reach of the KUKA arm $r_{max}$ to its minimum reach $r_{min}$ has to be greater or equal to the ratio of the maximum distance $D_{max}$ to the minimal distance $D_{min}$:
+We know now from which point a mock-up with a diameter $d_{M_{min}}=5\,cm$ is relevant, but now have to calculate up to which point, more precisely to $D_{min}$ for this mock-up. The ratio of the maximum reach of the KUKA arm $r_{max}$ to its minimum reach $r_{min}=0.10\,m$ has to be greater or equal to the ratio of the maximum distance $D_{max}$ to the minimal distance $D_{min}$:
 
 \begin{equation}
-    \frac{r_{max}}{r_{min}} = \frac{D_{max}}{D_{min}}
+    \frac{r_{max}}{r_{min}} \ge \frac{D_{max}}{D_{min}}
 \end{equation}
 
 Solving for $D_{min}$ we get 320\,m.
 \\
 \\
-So using a 5\,cm mock-up is viable for simulating the approach from around 6\,km to mere 320\,m above the surface of the asteroid.
+So using a 5\,cm mock-up is viable for simulating the approach from around 6\,km to mere 320\,m from the center of the asteroid.
 
 \chapter{Spinning a mock-up of an asteroid}
 % Why?
